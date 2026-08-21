@@ -1,0 +1,22 @@
+export {
+  type RegisteredVisualization,
+  type VisualizationComponentLoader,
+  canSavePng,
+  getDefaultSize,
+  getIconForVisualizationType,
+  getMaxDimensionsSupported,
+  getMaxMetricsSupported,
+  getSettingWidgetComponent,
+  getVisualization,
+  getVisualizationComponent,
+  getVisualizationRaw,
+  getVisualizationTransformed,
+  isCartesianChart,
+  loadVisualizationComponents,
+  prefetchVisualizationComponent,
+  registerSettingWidgets,
+  registerVisualization,
+  setDefaultVisualization,
+  visualizations,
+} from "./lib/registry";
+export { extractRemappedColumns, extractRemappings } from "./lib/remapping";
