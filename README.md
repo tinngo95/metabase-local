@@ -1,5 +1,118 @@
 # Metabase
 
+## Chạy repository này bằng Docker Desktop
+
+Repository này build Metabase Open Source trực tiếp từ source và chạy bằng Docker Compose.
+Bạn không cần cài riêng Java, Clojure, Node.js hoặc Bun trên máy.
+
+### Yêu cầu
+
+- [Git](https://git-scm.com/downloads)
+- [Docker Desktop](https://www.docker.com/products/docker-desktop/), sử dụng Linux containers
+- Tối thiểu khoảng 4 GB RAM dành cho Docker; khuyến nghị 8 GB RAM và ít nhất 10 GB dung lượng trống
+- Kết nối Internet để tải base image và dependency trong lần build đầu tiên
+
+### Tải source
+
+```powershell
+git clone https://github.com/tinngo95/metabase-local.git
+cd metabase-local
+```
+
+### Build và chạy
+
+Đảm bảo Docker Desktop đã khởi động, sau đó chạy:
+
+```powershell
+docker compose up -d --build
+```
+
+Lần build đầu tiên có thể mất 15–30 phút vì Docker phải tải và biên dịch toàn bộ
+backend Clojure/Java cùng frontend. Những lần build sau sẽ nhanh hơn nhờ Docker cache.
+
+Kiểm tra trạng thái:
+
+```powershell
+docker compose ps
+docker compose logs -f metabase
+```
+
+Khi container đã sẵn sàng, mở [http://localhost:3000](http://localhost:3000).
+
+### Thiết lập lần đầu
+
+Metabase không có sẵn tài khoản đăng nhập. Khi mở ứng dụng lần đầu, trang `/setup` sẽ yêu cầu:
+
+1. Tạo tài khoản quản trị viên.
+2. Kết nối PostgreSQL, MySQL, SQL Server hoặc database dữ liệu khác. Có thể bỏ qua và thêm sau.
+
+Metabase tự tạo application database H2 để lưu tài khoản, dashboard và cấu hình trong Docker
+volume `metabase-local-data`. H2 phù hợp để phát triển/thử nghiệm; môi trường production nên dùng
+PostgreSQL, MySQL hoặc MariaDB làm application database.
+
+### Tắt và chạy lại
+
+Tắt container:
+
+```powershell
+docker compose down
+```
+
+Chạy lại mà không build source:
+
+```powershell
+docker compose up -d
+```
+
+Build lại sau khi thay đổi source:
+
+```powershell
+docker compose up -d --build
+```
+
+Khởi động lại container đang chạy:
+
+```powershell
+docker compose restart metabase
+```
+
+### Dữ liệu và sao lưu
+
+Lệnh `docker compose down` không xoá tài khoản hoặc cấu hình. Dữ liệu được giữ trong volume
+`metabase-local-data`.
+
+Không chạy lệnh sau nếu bạn muốn giữ dữ liệu:
+
+```powershell
+docker compose down -v
+```
+
+Xem volume hiện tại:
+
+```powershell
+docker volume inspect metabase-local-data
+```
+
+### Xử lý lỗi thường gặp
+
+- Trang chưa mở được: chờ container khởi tạo rồi xem `docker compose logs -f metabase`.
+- Trang trắng sau khi build phiên bản mới: nhấn `Ctrl + Shift + R` để xoá cache trang hiện tại.
+- Cổng 3000 đang được sử dụng: đổi phần bên trái của `"3000:3000"` trong `docker-compose.yml`,
+  ví dụ `"3001:3000"`, rồi truy cập `http://localhost:3001`.
+- Build lại hoàn toàn khi cache gặp lỗi:
+
+```powershell
+docker compose build --no-cache metabase
+docker compose up -d
+```
+
+### Các file Docker
+
+- `Dockerfile`: cài dependency và build source thành image `metabase-local:source`.
+- `docker-compose.yml`: cấu hình container, cổng 3000 và volume dữ liệu.
+
+---
+
 [Metabase](https://www.metabase.com) is the easy, open-source way for everyone in your company to ask questions and learn from data.
 
 ![Metabase Product Screenshot](./docs/images/metabase-product-screenshot-updated.png)
