@@ -36,6 +36,10 @@ RUN npm install -g bun
 # install frontend dependencies
 RUN bun install --frozen-lockfile
 
+# Browsers normalize CRLF in inline scripts to LF before validating CSP hashes.
+# Normalize these resources before the backend calculates and embeds their hashes.
+RUN sed -i 's/\r$//' resources/frontend_client/inline_js/*.js
+
 RUN INTERACTIVE=false CI=true MB_EDITION=$MB_EDITION bin/build.sh :version ${VERSION}
 
 # ###################
